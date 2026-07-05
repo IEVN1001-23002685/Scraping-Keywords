@@ -1,5 +1,4 @@
 import path from 'path';
-
 import { createBrowser, scrapeSuggestions, agruparResultadosPorProducto } from '../app/scraper/googleScraper.js';
 import { saveKeywords, buildSummary } from '../app/keywords/saveKeywords.js';
 import { loadProductKeywordsFromXlsx } from '../app/inputs/loadProductKeywordsFromXlsx.js';
@@ -11,7 +10,7 @@ import { saveComparisonToXlsx } from '../app/outputs/saveComparisonToXlsx.js';
 const XLSX_PATH = path.join(
     process.cwd(),
     'data',
-    'Productos keywords relacionadas 1.xlsx'
+    'Productos keywords relacionadas.xlsx'
 );
 
 const SEARCH_REPORT_PATH = path.join(
@@ -91,7 +90,7 @@ async function run() {
 
     const outputPath = path.join(
         process.cwd(),
-        `productos-keywords-resultados-${date}_${time}.xlsx`
+        `productos-keywords-relacionadas-${date}_${time}.xlsx`
     );
 
     saveResultsToXlsx(
@@ -112,7 +111,7 @@ async function run() {
 
     const comparisonPath = path.join(
         process.cwd(),
-        `comparacion-busquedas-vs-sugerencias-${date}_${time}.xlsx`
+        `comparacion-keywords-relacionadas-${date}_${time}.xlsx`
     );
 
     saveComparisonToXlsx(
