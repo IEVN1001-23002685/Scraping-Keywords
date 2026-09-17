@@ -1,212 +1,236 @@
-# Scraping Keywords - Estado del Proyecto v2.0
+# Scraping Keywords
 
-## 📊 Resumen Ejecutivo
+> Herramienta SEO de investigación de palabras clave que compara sugerencias de Google Autocomplete con búsquedas reales de e-commerce, generando reportes comparativos en Excel.
 
-El proyecto **Scraping Keywords** está **completamente funcional y optimizado** con módulos de comparación de búsquedas. Genera reportes comparativos entre:
-- **Búsquedas reales** del e-commerce (reporte de mayo)
-- **Sugerencias de Google** obtenidas por scraping
-
----
-
-## ✅ Funcionalidades Implementadas
-
-### 1️⃣ **Scraping de Sugerencias de Google**
-- ✅ Carga productos y keywords desde XLSX
-- ✅ 4 variantes de búsqueda por keyword:
-  - `directo` - búsqueda simple
-  - `directo_click` - con clic en posición 0
-  - `wildcard_inicio` - `*keyword`
-  - `wildcard_extremos` - `*keyword*` con clic en posición 1
-- ✅ Captura sugerencias del autocomplete
-- ✅ Normalización inteligente de texto (acentos, espacios, números)
-
-### 2️⃣ **Comparación Búsquedas vs Sugerencias**
-- ✅ Carga reporte de búsquedas reales (mayo)
-- ✅ Compara con sugerencias obtenidas
-- ✅ Identifica 3 categorías:
-  - **Coincidencias** - Búsquedas reales presentes en sugerencias
-  - **Ausencias** - Búsquedas reales NO presentes
-  - **Oportunidades** - Sugerencias no buscadas
-
-### 3️⃣ **Guardado en XLSX**
-- ✅ Resultados de sugerencias por producto
-- ✅ Análisis comparativo multi-hoja:
-  - Resumen (estadísticas)
-  - Coincidencias
-  - Búsquedas sin sugerencia
-  - Oportunidades
+[![GitHub issues](https://img.shields.io/github/issues/saul-greyna/Scraping-Keywords?style=flat-square)](https://github.com/saul-greyna/Scraping-Keywords/issues)
+[![GitHub stars](https://img.shields.io/github/stars/saul-greyna/Scraping-Keywords?style=flat-square)](https://github.com/saul-greyna/Scraping-Keywords/stargazers)
+[![GitHub license](https://img.shields.io/github/license/saul-greyna/Scraping-Keywords?style=flat-square)](https://github.com/saul-greyna/Scraping-Keywords/blob/main/LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-ES6+-339933?logo=node.js)](https://nodejs.org/)
+[![Playwright](https://img.shields.io/badge/Playwright-1.60-2ead33?logo=playwright)](https://playwright.dev/)
 
 ---
 
-## 📁 Estructura del Proyecto
+## Tabla de contenidos
+
+- [Acerca del proyecto](#acerca-del-proyecto)
+- [Características](#características)
+- [Tecnologías](#tecnologías)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Flujo de ejecución](#flujo-de-ejecución)
+- [Requisitos previos](#requisitos-previos)
+- [Instalación](#instalación)
+- [Uso](#uso)
+- [Archivos generados](#archivos-generados)
+- [Interpretación de resultados](#interpretación-de-resultados)
+- [Historial de versiones](#historial-de-versiones)
+- [Contribución](#contribución)
+- [Licencia](#licencia)
+
+---
+
+## Acerca del proyecto
+
+**Scraping Keywords** es una herramienta SEO que automatiza la investigación de palabras clave. Scrapa las sugerencias de Google Autocomplete para keywords de productos y las compara con datos reales de búsqueda del e-commerce, identificando oportunidades de SEO.
+
+### Flujo general
+
+1. Carga productos y keywords desde un archivo XLSX
+2. Scrapa sugerencias de Google Autocomplete con 4 variantes de búsqueda
+3. Carga un reporte de búsquedas reales del e-commerce
+4. Compara ambas fuentes usando normalización de texto
+5. Genera reportes Excel con análisis detallado
+
+---
+
+## Características
+
+- **4 variantes de búsqueda por keyword:**
+  - `directo` — Búsqueda simple
+  - `directo_click` — Con clic en posición 0 del cursor
+  - `wildcard_inicio` — `*keyword`
+  - `wildcard_extremos` — `*keyword*` con clic en posición 1
+- **Normalización inteligente de texto** — Acentos, espacios, números, caracteres especiales
+- **3 tipos de análisis:**
+  - **Coincidencias** — Búsquedas reales presentes en sugerencias Google
+  - **Ausencias** — Búsquedas reales NO capturadas por Google
+  - **Oportunidades** — Sugerencias Google no buscadas internamente
+- **Consolidación por producto** — Resultados agrupados por categoría
+- **Exportación multi-hoja** — Reportes Excel con hojas separadas por tipo de análisis
+
+---
+
+## Tecnologías
+
+| Tecnología | Versión | Propósito |
+|------------|---------|-----------|
+| Node.js | ES6 Modules | Runtime |
+| Playwright | ^1.60.0 | Automatización de navegador para autocomplete |
+| XLSX | ^0.18.5 | Lectura/escritura de archivos Excel |
+| googleapis | ^172.0.0 | Google APIs (uso futuro) |
+| dotenv | ^17.4.2 | Variables de entorno |
+
+---
+
+## Estructura del proyecto
 
 ```
 Scraping Keywords/
+├── README.md
+├── package.json                    # ES6 modules
+├── scripts/
+│   └── index.js                    # Punto de entrada principal
 ├── app/
 │   ├── scraper/
-│   │   └── googleScraper.js          ← Scraper principal con clic real
+│   │   └── googleScraper.js        # Scraper con 4 variantes
 │   ├── keywords/
-│   │   └── saveKeywords.js           ← Guardado JSON individual
+│   │   ├── saveKeywords.js         # Guardado JSON + resumen
+│   │   └── keywords-*.json         # 40+ archivos históricos
 │   ├── inputs/
 │   │   ├── loadProductKeywordsFromXlsx.js
 │   │   └── loadSearchReportFromXlsx.js
 │   ├── outputs/
-│   │   ├── saveResultsToXlsx.js      ← Salida sugerencias
-│   │   └── saveComparisonToXlsx.js   ← Salida comparación
+│   │   ├── saveResultsToXlsx.js    # Salida sugerencias
+│   │   └── saveComparisonToXlsx.js # Salida comparación
 │   └── compare/
 │       └── compareSearchReportWithSuggestions.js
-│
-├── scripts/
-│   └── index.js                      ← Flujo principal (ES6)
-│
 ├── data/
-│   ├── Productos-keywords-relacionadas-1.xlsx
-│   └── reporte-busquedas-mayo.xlsx
-│
-├── output/                           ← Archivos generados
-│
-└── package.json
+│   ├── Productos keywords relacionadas.xlsx    # Input: productos + keywords
+│   └── BARRA DE BUSQUEDAS MAYO.xlsx           # Input: búsquedas reales
+└── output/
+    ├── json/                       # JSONs individuales por keyword
+    └── xlsx/                       # Reportes Excel generados
 ```
 
 ---
 
-## 🔄 Flujo de Ejecución
+## Flujo de ejecución
 
-```mermaid
-graph LR
-    A["1. XLSX Productos<br/>y Keywords"] -->|loadProductKeywordsFromXlsx| B["2. Scraper Google<br/>(4 variantes)"]
-    
-    C["3. XLSX Reporte<br/>Búsquedas Mayo"] -->|loadSearchReportFromXlsx| D["4. Comparador<br/>(normalización)"]
-    
-    B -->|scrapeSuggestions| E["Sugerencias<br/>Obtenidas"]
-    E -->|agruparResultadosPorProducto| F["5. Guardado<br/>productos-keywords-resultados.xlsx"]
-    
-    E -->|resultadosUnicos| D
-    D -->|análisis| G["6. Guardado<br/>comparacion-busquedas-vs-sugerencias.xlsx"]
+```
+1. XLSX Productos y Keywords
+        │
+        ▼ loadProductKeywordsFromXlsx
+2. Scraper Google Autocomplete (4 variantes)
+        │
+        ▼ scrapeSuggestions
+3. Sugerencias obtenidas
+        │
+        ├──► saveResultsToXlsx → productos-keywords-resultados.xlsx
+        │
+        ▼ loadSearchReportFromXlsx
+4. XLSX Reporte Búsquedas Reales
+        │
+        ▼ compareSearchReportWithSuggestions
+5. Análisis comparativo (normalización)
+        │
+        ▼ saveComparisonToXlsx
+6. comparacion-busquedas-vs-sugerencias.xlsx
 ```
 
 ---
 
-## 📋 Archivos Generados Recientemente
+## Requisitos previos
 
-| Archivo | Fecha | Descripción |
-|---------|-------|-------------|
-| `productos-keywords-resultados-2026-06-05_13-50-43.xlsx` | 2026-06-05 | Sugerencias por producto |
-| `comparacion-busquedas-vs-sugerencias-2026-06-05_13-50-43.xlsx` | 2026-06-05 | Análisis comparativo |
-
----
-
-## 🎯 Características Clave de la Comparación
-
-### **Normalización de Texto Inteligente**
-
-Convierte variaciones en un estándar comparable:
-```
-"FMM-101" → "fmm 101"
-"módulo FMM-101" → "modulo fmm 101"
-"FMM_101/notifier" → "fmm 101 notifier"
-```
-
-### **3 Tipos de Análisis**
-
-1. **Coincidencias** - Búsquedas internas presentes en sugerencias Google
-2. **Ausencias** - Búsquedas internas NO capturadas por Google
-3. **Oportunidades** - Sugerencias Google no buscadas internamente (nuevas palabras clave)
-
-### **Consolidación por Producto**
-
-Agrupa resultados por categoría de producto para análisis granular.
+- Node.js (con soporte ES6 Modules)
+- npm
+- Conexión a internet
 
 ---
 
-## 🚀 Cómo Ejecutar
+## Instalación
 
 ```bash
-cd "C:\Users\Saul\Documents\Proyectos\Scraping Keywords"
+# Clonar el repositorio
+git clone https://github.com/saul-greyna/Scraping-Keywords.git
+cd "Scraping Keywords"
 
 # Instalar dependencias
 npm install
+```
 
+---
+
+## Uso
+
+```bash
 # Ejecutar flujo completo
 node scripts/index.js
 ```
 
-**Duración estimada:** Depende de cantidad de productos y keywords (puede tomar horas)
+**Duración estimada:** Depende de la cantidad de productos y keywords (puede tomar horas).
 
 ---
 
-## 📊 Interpretación de Resultados
+## Archivos generados
 
-### Archivo: `productos-keywords-resultados-*.xlsx`
+### `productos-keywords-resultados-*.xlsx`
 
-**Hojas:**
-- `Producto` - Resumen por categoría con keywords sugeridas
-- `Detalles` - Listado completo de sugerencias
+| Hoja | Contenido |
+|------|-----------|
+| `Producto` | Resumen por categoría con keywords sugeridas |
+| `Detalles` | Listado completo de sugerencias |
 
-### Archivo: `comparacion-busquedas-vs-sugerencias-*.xlsx`
+### `comparacion-busquedas-vs-sugerencias-*.xlsx`
 
-**Hojas:**
-
-1. **Resumen**
-   - Total de coincidencias exactas
-   - Búsquedas sin sugerencia
-   - Oportunidades identificadas
-
-2. **Coincidencias**
-   - Búsqueda interna → Keyword sugerida
-   - Tipo: "Coincidencia exacta" o "Coincidencia parcial"
-   - Producto donde apareció
-
-3. **Búsquedas sin sugerencia**
-   - Búsquedas reales NO presentes en sugerencias
-   - Cantidad de búsquedas (tráfico potencial)
-   - **Acción:** Optimizar SEO para estas palabras
-
-4. **Oportunidades**
-   - Sugerencias de Google no buscadas internamente
-   - Producto donde apareció
-   - **Acción:** Considerar contenido para capturar tráfico
+| Hoja | Contenido |
+|------|-----------|
+| `Resumen` | Estadísticas: coincidencias, ausencias, oportunidades |
+| `Coincidencias` | Búsquedas internas presentes en sugerencias Google |
+| `Búsquedas sin sugerencia` | Búsquedas reales NO capturadas por Google |
+| `Oportunidades` | Sugerencias Google no buscadas internamente |
 
 ---
 
-## 🔧 Tecnologías Utilizadas
+## Interpretación de resultados
 
-- **Playwright** - Web scraping y automatización
-- **XLSX** - Lectura/escritura de Excel
-- **Node.js** - Runtime
-- **ES6 Modules** - Sistema de módulos
+### Coincidencias
+Búsquedas del e-commerce que coinciden con sugerencias de Google. Indican que el SEO actual está alineado con lo que los usuarios buscan.
 
----
+### Ausencias
+Búsquedas reales que NO aparecen como sugerencias de Google. **Oportunidad de SEO:** crear contenido optimizado para estas palabras.
 
-## 📈 Próximos Pasos Sugeridos
-
-1. ✅ Analizar **Ausencias** → Oportunidades de SEO
-2. ✅ Estudiar **Oportunidades** → Nuevas palabras clave
-3. ✅ Cruzar con **Google Search Console** para volumen real
-4. ✅ Implementar estrategia de contenido basada en análisis
+### Oportunidades
+Sugerencias de Google que los usuarios NO buscan internamente. **Oportunidad de contenido:** crear páginas o categorías para capturar este tráfico.
 
 ---
 
-## ⚠️ Consideraciones
+## Historial de versiones
 
-- Google puede mostrar diferentes sugerencias según IP/ubicación
-- El clic en posición específica afecta significativamente las sugerencias
-- Normalización de texto es crucial para comparaciones precisas
-- Derechos de uso: Respetar ToS de Google
-
----
-
-## 📝 Historial de Versiones
-
-| Versión | Cambio Principal |
+| Versión | Cambio principal |
 |---------|------------------|
 | v1.0.0 | Scraper básico de sugerencias |
 | v1.0.1 | Agregado repositionamiento de cursor |
 | v1.0.2 | Clic real en posición del cursor |
 | v1.0.3 | Sistema de clic con calculatePosition |
 | v1.0.4 | Integración con Excel de entrada |
-| v2.0.0 | **Módulo de comparación con reporte de búsquedas** ✅ |
+| v2.0.0 | **Módulo de comparación con reporte de búsquedas** |
 
 ---
 
-**Estado:** ✅ **PRODUCCIÓN - COMPLETAMENTE FUNCIONAL**
+## Consideraciones
+
+- Google puede mostrar diferentes sugerencias según IP/ubicación
+- El clic en posición específica afecta significativamente las sugerencias
+- La normalización de texto es crucial para comparaciones precisas
+- Respetar los Términos de Servicio de Google
+
+---
+
+## Contribución
+
+Las contribuciones son bienvenidas. Para cambios grandes, por favor abre un issue primero.
+
+1. Haz fork del repositorio
+2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
+3. Haz commit de tus cambios (`git commit -m 'Agregar nueva funcionalidad'`)
+4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
+5. Abre un Pull Request
+
+---
+
+## Licencia
+
+Distribuido bajo la licencia MIT. Consulta `LICENSE` para más información.
+
+---
+
+**Desarrollado por [Saul Greyna](https://github.com/saul-greyna)**
