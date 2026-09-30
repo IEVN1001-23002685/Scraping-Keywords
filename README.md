@@ -215,6 +215,39 @@ Sugerencias de Google que los usuarios NO buscan internamente. **Oportunidad de 
 - La normalización de texto es crucial para comparaciones precisas
 - Respetar los Términos de Servicio de Google
 
+### Riesgo aceptado: xlsx se queda en 0.18.5
+
+`npm audit` reporta una vulnerabilidad de severidad **alta** en `xlsx@0.18.5`,
+con dos avisos:
+
+- Pollution de prototipos — [GHSA-4r6h-8v6p-xvw6](https://github.com/advisories/GHSA-4r6h-8v6p-xvw6)
+- ReDoS — [GHSA-5pgg-2g8v-p4x9](https://github.com/advisories/GHSA-5pgg-2g8v-p4x9)
+
+Por qué sigue así: **no hay parche disponible en npm.** El registro tiene `xlsx`
+congelado en `0.18.5`, que fue la última versión publicada allí. `npm audit`
+lo confirma con "No fix available". La versión corregida, `0.20.3`, solo se
+distribuye desde la CDN de SheetJS, y npm 12 rechaza dependencias remotas por
+defecto. Habilitarlas exigiría `allow-remote=all` en el `.npmrc`, que
+permitiría descargar tarballs de cualquier URL en cualquier instalación futura
+de este proyecto. No compensa para una herramienta local.
+
+Por qué se acepta: el modelo de amenaza real es bajo. Es un script local que
+lee los Excel del propio equipo, generados por sus exportaciones internas, y no
+hay ninguna ruta por la que una entrada de terceros llegue al parser de `xlsx`.
+Ambos avisos necesitan un archivo que ya esté en disco, así que hacen falta que alguien deje un `.xlsx` malicioso en la carpeta de entrada.
+
+Revisitar si:
+
+- La herramienta empieza a leer `.xlsx` procedencia de terceros o descargas
+- Se expone como servicio en lugar de ejecutarse en local
+- Se acepta el compromiso de `allow-remote` en el `.npmrc`
+
+Para migrar cuando se decida: `npm install --save
+https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`. La API que usa el
+proyecto es pequeña y estable entre 0.18 y 0.20 (`utils.aoa_to_sheet`,
+`utils.book_append_sheet`, `utils.book_new`, `utils.sheet_to_json`, `readFile`,
+`writeFile`), asi que la migración deberia ser directa.
+
 ---
 
 ## Contribución
