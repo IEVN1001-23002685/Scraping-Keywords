@@ -66,8 +66,10 @@
 | Node.js | ES6 Modules | Runtime |
 | Playwright | ^1.60.0 | Automatización de navegador para autocomplete |
 | XLSX | ^0.18.5 | Lectura/escritura de archivos Excel |
-| googleapis | ^172.0.0 | Google APIs (uso futuro) |
-| dotenv | ^17.4.2 | Variables de entorno |
+
+No hay variables de entorno ni credenciales: el scraper no llama a la API de
+Google, conduce un navegador real contra la interfaz de autocompletado. Por eso
+no se usa `dotenv` ni `googleapis`.
 
 ---
 
